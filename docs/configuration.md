@@ -16,6 +16,7 @@ Every setting is an optional environment variable. Set them in your compose file
 | `PORT` | `3001` | HTTP port. |
 | `HTTPS_PORT` | `3443` in Docker, off otherwise | HTTPS port. `""` serves HTTP only. |
 | `SSL_CERT_PATH`, `SSL_KEY_PATH` | | Your own certificate instead of the generated self-signed one. |
+| `PUID`, `PGID` | `1000`, `1000` | Docker only: the user and group the server runs as, and that own the data. Unraid uses `99` and `100`. |
 | `DB_PATH` | `/app/database/bindarr.db` in Docker | The SQLite file. A relative path is read from `backend/`. |
 | `PUBLIC_BASE_URL` | | The address users reach Bindarr at behind a proxy, e.g. `https://cards.example.com`. Used for share links and SSO, and allowed as a CORS origin. Also settable in Admin. |
 | `TRUST_PROXY` | | The number of reverse proxies in front of Bindarr (usually `1`), so rate limits see the real client address. Leave unset when clients connect directly. `true` means `1`. |

@@ -135,9 +135,12 @@ jobs:
           # gosu), and on another PORT, which the HEALTHCHECK has to follow.
           docker run -d --name smoke-user --user node -p 3005:3005 -e PORT=3005 \
             -e BINDARR_DISABLE_TCGCSV_SYNC=1 -e BINDARR_DISABLE_FX_SYNC=1 bindarr:smoke
+          # As Unraid starts it: an appdata folder and PUID/PGID 99:100.
+          docker run -d --name smoke-unraid -p 3006:3001 -e PUID=99 -e PGID=100 -v /tmp/smoke-appdata:/app/database \
+            -e BINDARR_DISABLE_TCGCSV_SYNC=1 -e BINDARR_DISABLE_FX_SYNC=1 bindarr:smoke
           ok=0
           for i in $(seq 1 45); do
-            if curl -fsS http://localhost:3001/api/health && curl -fsS http://localhost:3005/api/health; then ok=1; break; fi
+            if curl -fsS http://localhost:3001/api/health && curl -fsS http://localhost:3005/api/health && curl -fsS http://localhost:3006/api/health; then ok=1; break; fi
             sleep 2
           done
           health=$(docker inspect --format '{{index .Config.Healthcheck.Test 1}}' bindarr:smoke)
@@ -145,11 +148,18 @@ jobs:
             echo "::error::The HEALTHCHECK command ($health) fails on a container with PORT=3005."
             ok=0
           fi
+          owner=$(stat -c %u:%g /tmp/smoke-appdata/bindarr.db || true)
+          if [ "$ok" = 1 ] && [ "$owner" != 99:100 ]; then
+            echo "::error::With PUID=99 PGID=100 the database belongs to ${owner:-nobody}."
+            ok=0
+          fi
           echo; echo '--- container log ---'
           docker logs smoke
           echo; echo '--- container log (--user node, PORT=3005) ---'
           docker logs smoke-user
-          docker rm -f smoke smoke-user > /dev/null
+          echo; echo '--- container log (PUID=99, PGID=100) ---'
+          docker logs smoke-unraid
+          docker rm -f smoke smoke-user smoke-unraid > /dev/null
           [ "$ok" = 1 ] || { echo "::error::The image never answered /api/health."; exit 1; }
 
       # A file per digest, named after it, so `merge` can collect the set from
@@ -217,8 +227,11 @@ jobs:
           # separate runs (main push, then tag push), so they landed on two
           # different digests and never appeared together in the registry.
           # Main now publishes `edge` for anyone who wants to track it.
+          #
+          # This fork has no releases of its own: its main is what Unraid runs, so
+          # here `latest` follows main, like the other jayvenco images.
           tags: |
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') }}
+            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/v') || (github.repository == 'jayvenco/bindarr' && github.ref == 'refs/heads/main') }}
             type=raw,value=edge,enable=${{ github.ref == 'refs/heads/main' }}
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}

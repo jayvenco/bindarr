@@ -16,6 +16,8 @@ Scan cards with your phone, track prices, know which binder pocket each card is 
 
 </div>
 
+> This is [jayvenco](https://github.com/jayvenco)'s fork of [thenotoriousJeremy/bindarr](https://github.com/thenotoriousJeremy/bindarr), set up for Unraid. It adds an [install script](docs/install.md#unraid), `PUID`/`PGID` support, and its own image, `ghcr.io/jayvenco/bindarr`. The app itself is unchanged.
+
 ---
 
 ![Bindarr, a self-hosted collection manager for trading cards. Three phones in front of a binder: a Lorcana collection's value over a year, a binder page with cards from nine games, and the camera scanning a Charizard](docs/images/hero.jpg)

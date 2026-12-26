@@ -68,7 +68,19 @@ On the self-signed port the app runs without its offline mode (the service worke
 
 ## Unraid
 
-[`unraid/bindarr.xml`](../unraid/bindarr.xml) is a Docker template for Unraid. To use it before it's in Community Applications, save it to `/boot/config/plugins/dockerMan/templates-user/my-bindarr.xml` on the server, then pick **Bindarr** under **Docker → Add Container → Template**. Data goes to `/mnt/user/appdata/bindarr`, and [First sign-in](#first-sign-in) applies as above (the setup code is in the container's log).
+In the Unraid terminal:
+
+```bash
+bash <(curl -fsSL https://raw.githubusercontent.com/jayvenco/bindarr/main/scripts/install-unraid.sh)
+```
+
+The script asks for the two ports (`3001` for HTTP, `3443` for HTTPS), creates the container with its icon and WebUI button, saves the template so **Edit** in the Docker tab works, and prints the setup code for the [first sign-in](#first-sign-in). Data goes to `/mnt/user/appdata/bindarr/data`, owned by `99:100` (`PUID` and `PGID`).
+
+To update, use **Check for updates** in the Docker tab. Running the script again updates too: it keeps your data, ports and the settings that are in the template, but not variables or paths you added yourself.
+
+To skip the questions, set `HOST_PORT` and `HTTPS_HOST_PORT`. `APPDATA`, `CONTAINER_NAME`, `TZ`, `PUBLIC_BASE_URL` and the other settings in the template can be set the same way.
+
+Without the script: save [`unraid/bindarr.xml`](../unraid/bindarr.xml) as `/boot/config/plugins/dockerMan/templates-user/my-bindarr.xml`, then pick **bindarr** under **Docker → Add Container → Template**. The setup code is in the container's log.
 
 ## Prebuilt server binary
 

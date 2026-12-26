@@ -28,6 +28,8 @@ env:
 
 jobs:
   build:
+    # The demo site is the original project's; a fork has no Pages site to deploy to.
+    if: github.repository == 'thenotoriousJeremy/bindarr'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
