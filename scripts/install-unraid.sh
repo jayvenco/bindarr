@@ -6,7 +6,7 @@
 # in <appdata>/data, your ports and the settings listed in OPTIONAL_VARS are kept.
 #
 #   bash <(curl -fsSL https://raw.githubusercontent.com/jayvenco/bindarr/main/scripts/install-unraid.sh)
-#   HOST_PORT=3001 HTTPS_HOST_PORT=3443 bash install-unraid.sh      # no questions
+#   HOST_PORT=5448 HTTPS_HOST_PORT=3443 bash install-unraid.sh      # no questions
 set -euo pipefail
 
 NAME="${CONTAINER_NAME:-bindarr}"
@@ -21,6 +21,7 @@ OPTIONAL_VARS="PUID PGID TZ PUBLIC_BASE_URL TRUST_PROXY ALLOW_REGISTRATION SSL_C
 
 log() { printf '==> %s\n' "$*"; }
 command -v docker >/dev/null 2>&1 || { echo "Docker not found. Run this script on the Unraid server." >&2; exit 1; }
+docker info >/dev/null 2>&1 || { echo "Docker is not running. Turn it on under Settings -> Docker." >&2; exit 1; }
 
 EXISTS=0
 docker inspect "${NAME}" >/dev/null 2>&1 && EXISTS=1
@@ -31,19 +32,19 @@ current_port() {
   [ "${EXISTS}" = "1" ] || return 0
   docker inspect -f "{{range (index .HostConfig.PortBindings \"$1/tcp\")}}{{println .HostPort}}{{end}}" "${NAME}" 2>/dev/null | head -n 1
 }
-ask_port() { # variable, question, container port
+ask_port() { # variable, question, container port, default
   local value="${!1:-}" default answer=""
   if [ -z "${value}" ]; then
     default="$(current_port "$3")"
-    default="${default:-$3}"
+    default="${default:-$4}"
     if [ -t 0 ]; then read -r -p "$2 [${default}] " answer || true; fi
     value="${answer:-${default}}"
   fi
   case "${value}" in *[!0-9]*) echo "Invalid port: ${value}" >&2; exit 1 ;; esac
   printf -v "$1" '%s' "${value}"
 }
-ask_port HOST_PORT "Which port should the WebUI use on Unraid?" 3001
-ask_port HTTPS_HOST_PORT "Which port for HTTPS (needed to scan cards with a phone)?" 3443
+ask_port HOST_PORT "Which port should the WebUI use on Unraid?" 3001 5448
+ask_port HTTPS_HOST_PORT "Which port for HTTPS (needed to scan cards with a phone)?" 3443 3443
 
 # 2. Settings
 if [ "${EXISTS}" = "1" ]; then

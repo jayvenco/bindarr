@@ -24,7 +24,7 @@ The first visit to the WebUI creates the admin account and asks for a setup code
   <DateInstalled/>
   <DonateText/>
   <DonateLink/>
-  <Config Name="HTTP port" Target="3001" Default="3001" Mode="tcp" Description="Web interface over HTTP. Point a reverse proxy here." Type="Port" Display="always" Required="true" Mask="false">3001</Config>
+  <Config Name="WebUI port" Target="3001" Default="5448" Mode="tcp" Description="Web interface over HTTP (always 3001 inside the container). Point a reverse proxy here." Type="Port" Display="always" Required="true" Mask="false">5448</Config>
   <Config Name="HTTPS port" Target="3443" Default="3443" Mode="tcp" Description="Web interface over HTTPS with a self-signed certificate unless SSL_CERT_PATH is set. Use this from phones when there is no reverse proxy: camera scanning needs HTTPS." Type="Port" Display="always" Required="false" Mask="false">3443</Config>
   <Config Name="Data" Target="/app/database" Default="/mnt/user/appdata/bindarr/data" Mode="rw" Description="Database, backups, TLS certificates, scan models and catalogs. Best on the cache or a pool." Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/bindarr/data</Config>
   <Config Name="Public URL" Target="PUBLIC_BASE_URL" Default="" Mode="" Description="External URL when behind a reverse proxy, e.g. https://cards.example.com. Used for share links and allowed as a CORS origin." Type="Variable" Display="always" Required="false" Mask="false"></Config>

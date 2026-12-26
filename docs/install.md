@@ -74,7 +74,7 @@ In the Unraid terminal:
 bash <(curl -fsSL https://raw.githubusercontent.com/jayvenco/bindarr/main/scripts/install-unraid.sh)
 ```
 
-The script asks for the two ports (`3001` for HTTP, `3443` for HTTPS), creates the container with its icon and WebUI button, saves the template so **Edit** in the Docker tab works, and prints the setup code for the [first sign-in](#first-sign-in). Data goes to `/mnt/user/appdata/bindarr/data`, owned by `99:100` (`PUID` and `PGID`).
+The script asks for the two ports (`5448` for the WebUI, `3443` for HTTPS), creates the container with its icon and WebUI button, saves the template so **Edit** in the Docker tab works, and prints the setup code for the [first sign-in](#first-sign-in). Data goes to `/mnt/user/appdata/bindarr/data`, owned by `99:100` (`PUID` and `PGID`).
 
 To update, use **Check for updates** in the Docker tab. Running the script again updates too: it keeps your data, ports and the settings that are in the template, but not variables or paths you added yourself.
 
